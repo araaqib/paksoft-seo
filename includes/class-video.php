@@ -84,11 +84,37 @@ final class Video {
 			return;
 		}
 		$videos = self::find( (string) $post->post_content );
+		delete_transient( 'pkseo_has_videos' );
 		if ( $videos ) {
 			update_post_meta( $post_id, '_pkseo_videos', wp_json_encode( $videos ) );
 		} else {
 			delete_post_meta( $post_id, '_pkseo_videos' );
 		}
+	}
+
+	/**
+	 * Whether any published post has detected videos (cheap, cached 12h).
+	 *
+	 * @return bool
+	 */
+	public static function has_videos() {
+		$has = get_transient( 'pkseo_has_videos' );
+		if ( false === $has ) {
+			$ids = get_posts(
+				array(
+					'post_type'        => Sitemaps::post_types() ?: array( 'post' ),
+					'post_status'      => 'publish',
+					'posts_per_page'   => 1,
+					'fields'           => 'ids',
+					'no_found_rows'    => true,
+					'meta_key'         => '_pkseo_videos', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'suppress_filters' => true,
+				)
+			);
+			$has = $ids ? 'yes' : 'no';
+			set_transient( 'pkseo_has_videos', $has, 12 * HOUR_IN_SECONDS );
+		}
+		return 'yes' === $has;
 	}
 
 	/**
