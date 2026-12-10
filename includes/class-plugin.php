@@ -15,8 +15,6 @@ final class Plugin {
 	 * Boot the plugin.
 	 */
 	public static function boot() {
-		load_plugin_textdomain( 'paksoft-seo', false, dirname( plugin_basename( PKSEO_FILE ) ) . '/languages' );
-
 		Installer::maybe_upgrade();
 
 		// Always-on, very small modules.
