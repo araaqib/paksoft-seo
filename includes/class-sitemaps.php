@@ -302,7 +302,7 @@ final class Sitemaps {
 		if ( Options::get( 'news_sitemap_enable' ) ) {
 			$items[] = array( self::url( 'news' ), $newest );
 		}
-		if ( Options::get( 'sitemap_video' ) ) {
+		if ( Options::get( 'sitemap_video' ) && Video::has_videos() ) {
 			$items[] = array( self::url( 'video' ), 0 );
 		}
 
