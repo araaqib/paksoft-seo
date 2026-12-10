@@ -114,11 +114,11 @@ final class Bulk {
 				continue;
 			}
 			$id = (int) $p->ID;
-			printf( '<tr data-id="%d"><td><a href="%s"><strong>%s</strong></a><br /><span class="description">%s</span><input type="hidden" name="ids[]" value="%d" /></td>', $id, esc_url( (string) get_edit_post_link( $id ) ), esc_html( get_the_title( $p ) ?: __( '(no title)', 'paksoft-seo' ) ), esc_html( get_post_status_object( $p->post_status )->label ?? $p->post_status ), $id );
-			printf( '<td><input type="text" class="widefat pkseo-b-title" name="m[%1$d][title]" value="%2$s" placeholder="%3$s" maxlength="200" /><span class="pkseo-count-mini"></span></td>', $id, esc_attr( (string) Meta::post( $id, 'title' ) ), esc_attr( get_the_title( $p ) ) );
-			printf( '<td><textarea class="widefat pkseo-b-desc" rows="2" name="m[%1$d][desc]">%2$s</textarea><span class="pkseo-count-mini"></span></td>', $id, esc_textarea( (string) Meta::post( $id, 'desc' ) ) );
-			printf( '<td><input type="text" class="widefat pkseo-b-kw" name="m[%1$d][focus_kw]" value="%2$s" /></td>', $id, esc_attr( (string) Meta::post( $id, 'focus_kw' ) ) );
-			printf( '<td><input type="checkbox" name="m[%1$d][noindex]" value="1" %2$s /></td>', $id, checked( (bool) Meta::post( $id, 'noindex' ), true, false ) );
+			printf( '<tr data-id="%d"><td><a href="%s"><strong>%s</strong></a><br /><span class="description">%s</span><input type="hidden" name="ids[]" value="%d" /></td>', absint( $id ), esc_url( (string) get_edit_post_link( $id ) ), esc_html( get_the_title( $p ) ?: __( '(no title)', 'paksoft-seo' ) ), esc_html( get_post_status_object( $p->post_status )->label ?? $p->post_status ), absint( $id ) );
+			printf( '<td><input type="text" class="widefat pkseo-b-title" name="m[%1$d][title]" value="%2$s" placeholder="%3$s" maxlength="200" /><span class="pkseo-count-mini"></span></td>', absint( $id ), esc_attr( (string) Meta::post( $id, 'title' ) ), esc_attr( get_the_title( $p ) ) );
+			printf( '<td><textarea class="widefat pkseo-b-desc" rows="2" name="m[%1$d][desc]">%2$s</textarea><span class="pkseo-count-mini"></span></td>', absint( $id ), esc_textarea( (string) Meta::post( $id, 'desc' ) ) );
+			printf( '<td><input type="text" class="widefat pkseo-b-kw" name="m[%1$d][focus_kw]" value="%2$s" /></td>', absint( $id ), esc_attr( (string) Meta::post( $id, 'focus_kw' ) ) );
+			printf( '<td><input type="checkbox" name="m[%1$d][noindex]" value="1" %2$s /></td>', absint( $id ), checked( (bool) Meta::post( $id, 'noindex' ), true, false ) );
 			if ( $ai ) {
 				echo '<td><button type="button" class="button button-small pkseo-bulk-row-ai" title="' . esc_attr__( 'Generate with AI', 'paksoft-seo' ) . '">AI</button></td>';
 			}
