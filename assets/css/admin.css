@@ -115,3 +115,9 @@
 .pkseo-steps li{margin:4px 0}
 .pkseo-sidebar .components-button{margin-top:4px}
 @media (max-width:782px){.pkseo-readability,.pkseo-issue-list{columns:1}.pkseo-ai-row{grid-template-columns:1fr}}
+
+/* Automatic setup */
+#pkseo-setup { margin: 16px 0; border-left: 4px solid #00a32a; }
+#pkseo-setup .pkseo-setup-list { margin: 8px 0 12px; columns: 2 320px; }
+#pkseo-setup .pkseo-setup-list li { margin: 0 0 6px; break-inside: avoid; }
+#pkseo-setup hr { margin: 18px 0; }
