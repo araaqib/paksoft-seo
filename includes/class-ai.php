@@ -514,9 +514,30 @@ final class AI {
 			return self::run_alt( (int) ( $args['attachment_id'] ?? 0 ) );
 		}
 		if ( 'site' === $task ) {
-			$recent = wp_list_pluck( get_posts( array( 'numberposts' => 15 ) ), 'post_title' );
-			$prompt = 'Site name: ' . get_bloginfo( 'name' ) . "\nTagline: " . get_bloginfo( 'description' ) . "\nLocale: " . get_locale() . "\nRecent article titles:\n- " . implode( "\n- ", $recent )
-				. "\n\nCreate homepage SEO data. Return JSON: {\"home_title\":\"max 60 chars\",\"home_desc\":\"120-155 chars\",\"org_description\":\"one sentence describing the site/organisation\",\"topics\":[\"main topics\"]}";
+			$shop   = post_type_exists( 'product' );
+			$recent = wp_list_pluck(
+				get_posts(
+					array(
+						'numberposts' => 20,
+						'post_type'   => $shop ? array( 'product', 'post' ) : 'post',
+					)
+				),
+				'post_title'
+			);
+			$cats   = get_terms(
+				array(
+					'taxonomy'   => $shop ? 'product_cat' : 'category',
+					'orderby'    => 'count',
+					'order'      => 'DESC',
+					'number'     => 10,
+					'hide_empty' => true,
+					'fields'     => 'names',
+				)
+			);
+			$prompt = 'Site name: ' . get_bloginfo( 'name' ) . "\nTagline: " . get_bloginfo( 'description' ) . "\nSite type: " . Auto_Setup::site_type() . "\nLocale: " . get_locale()
+				. "\nMain categories: " . ( is_array( $cats ) ? implode( ', ', $cats ) : '' )
+				. "\nRecent " . ( $shop ? 'products and articles' : 'articles' ) . ":\n- " . implode( "\n- ", $recent )
+				. "\n\nCreate homepage SEO data in the site's language (use the locale and the language of the titles above). The title should contain what people search for (main products or topics) and may include the site name at the end. Return JSON: {\"home_title\":\"max 60 chars\",\"home_desc\":\"120-155 chars, with the main products/topics and a reason to visit\",\"org_description\":\"one sentence describing the site/organisation\",\"topics\":[\"main topics\"]}";
 			return self::ask( $prompt, 800 );
 		}
 		if ( 'links' === $task ) {

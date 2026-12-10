@@ -31,6 +31,7 @@ final class Plugin {
 		Local_SEO::init();
 		GSC::init();
 		Images::init();
+		Auto_Setup::init();
 
 		if ( Options::get( 'sitemap_enable' ) ) {
 			Sitemaps::init();
