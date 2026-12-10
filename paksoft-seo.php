@@ -3,7 +3,7 @@
  * Plugin Name:       Paksoft SEO
  * Plugin URI:        https://github.com/araaqib/paksoft-seo
  * Description:       Free, lightweight SEO with a bring-your-own-AI assistant (Claude, Gemini, OpenAI, free models): meta & schema, XML / News / Video sitemaps, IndexNow, redirects, SEO audit, bulk editor, Search Console, WooCommerce & Local SEO. Built for Nginx, Redis and Cloudflare.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Atiq ur Rehman
@@ -25,7 +25,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PKSEO_VERSION', '1.0.0' );
+define( 'PKSEO_VERSION', '1.0.1' );
 define( 'PKSEO_DB_VERSION', '1' );
 define( 'PKSEO_FILE', __FILE__ );
 define( 'PKSEO_DIR', plugin_dir_path( __FILE__ ) );

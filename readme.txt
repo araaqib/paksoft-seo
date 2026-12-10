@@ -4,7 +4,7 @@ Tags: seo, ai seo, xml sitemap, google news, schema
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -197,6 +197,11 @@ No. The front end only outputs a few meta tags and one JSON-LD script. No front-
 8. Redirects and 404 monitor
 
 == Changelog ==
+
+= 1.0.1 =
+* New: zero setup. On activation the plugin detects the site type, logo, share image, social profiles, store address and previous SEO plugin, and applies recommended settings without overwriting owner choices.
+* New: optional free AI connect (Google Gemini) that writes homepage texts and fills missing SEO titles, descriptions and keywords for existing content in the background.
+* Fix: the video sitemap is only listed when the site has videos.
 
 = 1.0.0 =
 * Initial release: AI assistant (9 providers), schema (articles, 10 rich-result types, WooCommerce, Local, Video), XML/News/Video sitemaps, News RSS, IndexNow, redirects & 404 monitor, SEO audit, bulk editor, readability, Search Console & GA4, role manager, Yoast/Rank Math/AIOSEO import, multisite.
