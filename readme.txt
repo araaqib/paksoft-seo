@@ -14,6 +14,18 @@ Free, lightweight SEO with a multi-provider AI assistant (Claude, Gemini, OpenAI
 
 Paksoft SEO is a 100% free and open-source SEO plugin. It gives you the features people usually pay for, with no upsells, no ads, no tracking and no lock-in. It is built for speed: no jQuery on the front end, no CSS or JS on the front end at all, a single autoloaded option, and every heavy output (sitemaps, feeds) is cached in your persistent object cache (Redis / Memcached) and served with CDN-friendly HTTP headers.
 
+= Zero setup: activate and you are done =
+You do not need to know SEO. When you activate the plugin it studies your site and configures everything itself:
+
+* detects whether you run a shop, news site, blog or business site
+* uses your logo, site name, share image and social profiles (found in your menus, widgets and theme settings)
+* writes a homepage description from your main products or topics
+* picks which pages, products and categories go into the sitemap and hides thin pages from Google
+* turns on Google News, NewsArticle schema, local business schema (from your WooCommerce store address), IndexNow and llms.txt where they fit
+* imports titles and descriptions from Yoast, Rank Math or All in One SEO if you used them before
+
+Settings you change yourself are never overwritten. Optional: paste a free Google Gemini key in the setup box and the AI also writes your homepage title and description in your language and fills missing SEO titles, descriptions and keywords for all existing pages and products in the background.
+
 = AI Assistant – bring your own AI (free or paid) =
 Connect one AI provider and use it for every SEO task: per post, in bulk or automatically.
 
@@ -139,9 +151,9 @@ No other data leaves your site. The plugin itself contains no tracking or teleme
 == Installation ==
 
 1. Install from Plugins → Add New (search "Paksoft SEO"), or upload the zip.
-2. Activate. Your sitemap is live straight away at `/sitemap_index.xml`.
-3. Moving from another SEO plugin? Go to Paksoft SEO → Settings → Tools → Import, then deactivate the old plugin.
-4. News site? Go to Settings → News, enable the News sitemap and turn on your news sources.
+2. Activate, then open any admin page. Paksoft SEO configures your site automatically and shows what it did under Paksoft SEO → Settings → Status. Nothing else is required.
+3. Optional: paste a free Google Gemini key in the "Automatic setup" box so the AI writes your SEO texts too.
+4. Moving from another SEO plugin? Its data is imported automatically; then deactivate the old plugin.
 5. On Nginx: if virtual files return 404, add the snippet from Settings → Performance & Cache.
 
 == Frequently Asked Questions ==

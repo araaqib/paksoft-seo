@@ -20,6 +20,8 @@ All in One SEO Pro and Rank Math Pro charge for features many sites need: news a
 
 ## Features
 
+- **Zero setup:** on activation it detects the site type (shop, news, blog, business), logo, share image, social profiles, store address and previous SEO plugin, and applies recommended settings. Owner changes are never overwritten. With a free Gemini key the AI also writes homepage texts and fills missing titles/descriptions/keywords for existing content in the background.
+
 - **AI Assistant:** 9 providers (Claude, Gemini, OpenAI, OpenRouter incl. `openrouter/free`, Groq, Mistral, DeepSeek, Ollama, any OpenAI-compatible URL). It can generate everything in one click (title, description, keywords, takeaways, FAQ, schema type), offer title/description options, review content with a score and suggestions, fill schema fields, suggest internal links with anchor text, write image alt text (vision), fill many posts in the bulk editor, run Autopilot on publish, and generate homepage SEO. Keys are encrypted (AES-256-GCM) and requests are rate limited.
 - **Editor:** live preview, SEO and readability scores, multiple focus keywords, readability checks (Flesch, passive voice and transitions in English; sentence, paragraph and heading checks in all languages), and a block editor sidebar panel
 - **Audit, Bulk editor, Search Performance (GSC via service account), GA4, Role manager, Multisite, WPML/Polylang**

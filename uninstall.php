@@ -16,7 +16,7 @@ function pkseo_uninstall_site() {
 	if ( empty( $opts['delete_on_uninstall'] ) ) {
 		return;
 	}
-	foreach ( array( 'paksoft_seo', 'paksoft_seo_db', 'paksoft_seo_cache_v', 'paksoft_seo_indexnow_last', 'paksoft_seo_flush_rewrite', 'pkseo_gsc_v' ) as $opt ) {
+	foreach ( array( 'paksoft_seo', 'paksoft_seo_db', 'paksoft_seo_cache_v', 'paksoft_seo_indexnow_last', 'paksoft_seo_flush_rewrite', 'pkseo_gsc_v', 'pkseo_setup_report', 'pkseo_setup_done', 'pkseo_setup_ai_done', 'pkseo_ai_backfill_state', 'pkseo_setup_imported', 'pkseo_setup_notice_seen', 'pkseo_setup_home_desc', 'pkseo_setup_home_title' ) as $opt ) {
 		delete_option( $opt );
 	}
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery
@@ -25,7 +25,9 @@ function pkseo_uninstall_site() {
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_pkseo\\_%' OR option_name LIKE '\\_transient\\_timeout\\_pkseo\\_%'" );
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}pkseo_redirects, {$wpdb->prefix}pkseo_404" );
 	// phpcs:enable
-	wp_clear_scheduled_hook( 'paksoft_seo_daily' );
+	foreach ( array( 'paksoft_seo_daily', 'pkseo_setup_scan', 'pkseo_ai_setup', 'pkseo_ai_backfill' ) as $pkseo_hook ) {
+		wp_clear_scheduled_hook( $pkseo_hook );
+	}
 	return true;
 }
 
