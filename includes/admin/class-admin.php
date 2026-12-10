@@ -8,6 +8,7 @@
 namespace PaksoftSEO\Admin;
 
 use PaksoftSEO\AI;
+use PaksoftSEO\Auto_Setup;
 use PaksoftSEO\Cache;
 use PaksoftSEO\GSC;
 use PaksoftSEO\Importer;
@@ -19,6 +20,7 @@ use PaksoftSEO\Purger;
 use PaksoftSEO\Redirects;
 use PaksoftSEO\Robots;
 use PaksoftSEO\Sitemaps;
+use PaksoftSEO\Video;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,7 +66,7 @@ final class Admin {
 		add_filter( 'plugin_action_links_' . plugin_basename( PKSEO_FILE ), array( __CLASS__, 'action_links' ) );
 		add_filter( 'admin_footer_text', array( __CLASS__, 'footer_text' ) );
 
-		foreach ( array( 'flush_cache', 'cf_test', 'indexnow_regen', 'indexnow_test', 'import', 'export_settings', 'import_settings', 'redirect_add', 'redirect_delete', 'redirect_export', 'redirect_import', 'redirect_import_plugin', 'clear_404', 'gsc_flush', 'gsc_save', 'gsc_disconnect' ) as $action ) {
+		foreach ( array( 'flush_cache', 'cf_test', 'indexnow_regen', 'indexnow_test', 'import', 'export_settings', 'import_settings', 'redirect_add', 'redirect_delete', 'redirect_export', 'redirect_import', 'redirect_import_plugin', 'clear_404', 'gsc_flush', 'gsc_save', 'gsc_disconnect', 'setup_rerun', 'quick_ai' ) as $action ) {
 			add_action( 'admin_post_pkseo_' . $action, array( __CLASS__, 'action_' . $action ) );
 		}
 		// Let the chosen role save the settings form (options.php checks manage_options by default).
@@ -329,6 +331,13 @@ final class Admin {
 			array( 'Google Search Console', GSC::connected(), GSC::connected() ? __( 'Connected', 'paksoft-seo' ) : __( 'Not connected (Analytics tab)', 'paksoft-seo' ) ),
 			array( __( 'Large snippets for AI Overviews', 'paksoft-seo' ), (bool) Options::get( 'max_snippet' ), Options::get( 'max_snippet' ) ? __( 'Allowed', 'paksoft-seo' ) : __( 'Restricted – Google can quote less of your pages', 'paksoft-seo' ) ),
 		);
+		if ( current_user_can( 'manage_options' ) ) {
+			Auto_Setup::render(
+				static function ( $action, $label ) {
+					self::button( $action, $label );
+				}
+			);
+		}
 		echo '<div class="pkseo-grid"><div class="pkseo-card"><h2>' . esc_html__( 'Health', 'paksoft-seo' ) . '</h2><table class="widefat striped"><tbody>';
 		foreach ( $rows as $r ) {
 			printf( '<tr><td>%s</td><td><span class="pkseo-dot %s"></span> %s</td></tr>', esc_html( $r[0] ), $r[1] ? 'ok' : 'warn', esc_html( $r[2] ) );
@@ -342,7 +351,7 @@ final class Admin {
 			if ( Options::get( 'news_sitemap_enable' ) ) {
 				$links[ __( 'News sitemap', 'paksoft-seo' ) ] = Sitemaps::url( 'news' );
 			}
-			if ( Options::get( 'sitemap_video' ) ) {
+			if ( Options::get( 'sitemap_video' ) && Video::has_videos() ) {
 				$links[ __( 'Video sitemap', 'paksoft-seo' ) ] = Sitemaps::url( 'video' );
 			}
 		}
@@ -566,6 +575,32 @@ final class Admin {
 			)
 		);
 		exit;
+	}
+
+	/** Re-run the automatic setup (fills only untouched settings). */
+	public static function action_setup_rerun() {
+		self::guard( 'setup_rerun' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'paksoft-seo' ), 403 );
+		}
+		$report = Auto_Setup::run();
+		/* translators: %d: number of settings */
+		self::back( sprintf( __( 'Site checked again. %d recommendations applied or confirmed.', 'paksoft-seo' ), count( $report['lines'] ) ) );
+	}
+
+	/** Connect a free Gemini key from the setup box. */
+	public static function action_quick_ai() {
+		self::guard( 'quick_ai' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'paksoft-seo' ), 403 );
+		}
+		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+		$res = Auto_Setup::quick_connect( $key );
+		if ( is_wp_error( $res ) ) {
+			/* translators: %s: error message */
+			self::back( sprintf( __( 'AI not connected: %s', 'paksoft-seo' ), $res->get_error_message() ), true );
+		}
+		self::back( __( 'Free AI connected. It is now writing your homepage texts and filling missing SEO texts for existing content in the background – you can close this page.', 'paksoft-seo' ) );
 	}
 
 	/** Flush caches. */
