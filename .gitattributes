@@ -1,0 +1,11 @@
+/.github export-ignore
+/.wordpress-org export-ignore
+/docs export-ignore
+.distignore export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+composer.json export-ignore
+phpcs.xml.dist export-ignore
+CONTRIBUTING.md export-ignore
+README.md export-ignore
+* text=auto eol=lf
