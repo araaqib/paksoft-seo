@@ -1,0 +1,190 @@
+=== Paksoft SEO – AI SEO, Sitemaps, Google News & Schema ===
+Contributors: araaqib
+Tags: seo, ai seo, xml sitemap, google news, schema
+Requires at least: 6.2
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Free, lightweight SEO with a multi-provider AI assistant (Claude, Gemini, OpenAI, free models), schema, News sitemaps, redirects and Search Console.
+
+== Description ==
+
+Paksoft SEO is a 100% free and open-source SEO plugin. It gives you the features people usually pay for, with no upsells, no ads, no tracking and no lock-in. It is built for speed: no jQuery on the front end, no CSS or JS on the front end at all, a single autoloaded option, and every heavy output (sitemaps, feeds) is cached in your persistent object cache (Redis / Memcached) and served with CDN-friendly HTTP headers.
+
+= AI Assistant – bring your own AI (free or paid) =
+Connect one AI provider and use it for every SEO task: per post, in bulk or automatically.
+
+* **Providers:** Anthropic Claude, Google Gemini (free tier), OpenAI, **OpenRouter** (one key for hundreds of models, including free ones), Groq (free tier), Mistral, DeepSeek, **Ollama** (self-hosted and free) and any OpenAI-compatible endpoint (LM Studio, vLLM, Together, Azure…)
+* **Generate all SEO in one click:** SEO title, meta description, focus keywords, key takeaways, FAQ and the best schema type
+* **Suggestions:** 3 title and description options to pick from, plus an "AI review" with a score and concrete improvements for Google and AI answers
+* **Schema fields filled for you** (Product, Recipe, Event, Job, Course …) using only facts from the article
+* **Internal links:** related posts with natural anchor text
+* **Image alt text** written by AI (vision models), on upload or from the Media Library
+* **Bulk Editor:** fill missing titles/descriptions/keywords for many posts at once
+* **Autopilot:** new posts published without SEO data get it filled in the background, and your own values are never overwritten
+* **Homepage SEO** generated from your site's content
+* Your own instructions (tone, words to avoid) added to every request
+* API keys are stored encrypted. Nothing is sent to any AI service until you enable the assistant and click an AI button (or turn on Autopilot). Requests are rate limited per user to protect your API bill.
+
+= Core SEO =
+* SEO title & meta description templates for every post type, taxonomy and archive, with variables (`%%title%%`, `%%sitename%%`, `%%category%%` …)
+* Per-post / per-term title, description, canonical, noindex, nofollow and social image
+* Robots meta handled through the WordPress core `wp_robots` API (no duplicate tags), including `max-image-preview:large` and `max-snippet:-1` for Google Discover & Top Stories
+* Canonical URLs with pagination support
+* Open Graph (Facebook, LinkedIn, WhatsApp, Telegram, Discord) and X / Twitter Cards
+* Site verification for Google, Bing, Yandex, Baidu, Pinterest and Facebook
+* Editor SEO box with a live Google preview, length counters, SEO score and on-page keyword checks, including **multiple focus keywords** (works in the block editor, with a sidebar panel, and in the classic editor)
+* **Readability analysis:** sentence and paragraph length, subheading distribution and repeated sentence starts (all languages), plus Flesch reading ease, passive voice and transition words (English)
+* **SEO Audit** page: site score, settings problems, and posts missing descriptions/keywords/images, thin, duplicate-title or outdated content
+* **Bulk SEO Editor** for titles, descriptions, keywords and noindex
+* **Image SEO:** automatic alt text fallback from the image title or file name
+* **Role manager:** choose who can change settings, edit post SEO and manage redirects
+* Primary category selection
+* Breadcrumbs: shortcode `[paksoft_breadcrumbs]` and template tag `paksoft_breadcrumbs()`
+
+= Schema.org (JSON-LD) =
+* One connected `@graph`: Organization or Person, WebSite with Sitelinks Search Box, WebPage / CollectionPage / ProfilePage / SearchResultsPage, ImageObject, BreadcrumbList
+* Article, BlogPosting, **NewsArticle**, TechArticle and Report, with author Person and `sameAs` profiles (E-E-A-T)
+* **Rich-result types with editor fields:** Product, Event, Recipe, VideoObject, JobPosting, Course, SoftwareApplication, Review, Service and Book
+* **Automatic VideoObject** schema for YouTube, Vimeo and self-hosted videos
+* **WooCommerce:** full Product schema (price, sale dates, stock, SKU, GTIN, brand, variations as AggregateOffer, ratings and reviews). WooCommerce's duplicate markup is switched off, and cart, checkout, account and filter URLs are noindexed.
+* **Local SEO:** LocalBusiness (20+ types) with address, map coordinates, phone, opening hours and price range, plus the `[paksoft_local]` shortcode
+* Filter `paksoft_seo_schema_graph` to add your own nodes
+
+= XML sitemaps =
+* Sitemap index at `/sitemap_index.xml` (`/sitemap.xml` and the core `/wp-sitemap.xml` are 301-redirected to it)
+* Post types, taxonomies, authors and images
+* **Video sitemap** at `/sitemap-video.xml`
+* Works with **WPML** and **Polylang** (all languages included) and on **Multisite**
+* Excludes noindexed, canonicalised and password-protected content automatically
+* Styled XSL view for humans
+* Served before the main WordPress query runs, cached in Redis and invalidated automatically when you publish
+
+= News publishing =
+* **Google News sitemap** at `/sitemap-news.xml`: articles from the last 48 hours, max 1,000, publication name & language, refreshed every 5 minutes. Bing News uses the same sitemap.
+* **News RSS feed** at `/feed/news/`: full content, `media:content` images, categories and authors. Use it for Flipboard, SmartNews, NewsBreak, Naver, Feedly, Inoreader and other aggregators.
+* **News Sources panel**: turn on the places you want to appear (Google News, Bing / Microsoft, Yandex, Naver, Flipboard, SmartNews, NewsBreak, Apple News, RSS readers). Paksoft SEO turns on what each one needs and links to its publisher portal.
+* Exclude categories or single articles from news output
+
+= Instant indexing =
+* **IndexNow** for Bing, Yandex, Seznam, Naver and Yep: pings on publish, update and delete. The key file is served automatically.
+
+= Redirects & 404 =
+* 301 / 302 / 307 / 308 / 410 / 451 redirects, exact or regex with `$1` back-references
+* Exact rules are cached lookups, and regex rules only run on 404 pages, so normal pages stay fast
+* 404 monitor with one-click "create redirect", auto-pruned
+* CSV import/export, plus one-click import from **Rank Math, Redirection, All in One SEO Pro and Yoast Premium**
+
+= Performance & server integration =
+* Persistent object cache (Redis / Memcached) aware, with transient fallback
+* `Cache-Control: s-maxage`, `stale-while-revalidate`, `ETag`, `Last-Modified` and `304 Not Modified` on sitemaps and feeds, so Nginx fastcgi_cache and Cloudflare can serve them from the edge
+* **Cloudflare API purge** of sitemap, feed and post URLs when you publish (token with Cache Purge permission only)
+* **Nginx Helper** integration (fastcgi / Redis page cache purge) and a copy-paste Nginx snippet
+* Action `paksoft_seo_purge_urls` for any other cache plugin
+* WP-CLI: `wp paksoft flush|warm|import|indexnow|ai`
+
+= AI Search (Google AI Overviews, Bing Copilot, ChatGPT search, Perplexity) =
+* **Key takeaways** box per post: shown at the top of the article and added to schema as `abstract`. AI answers often quote short summaries like this.
+* **FAQ editor** with visible Q&A section and **FAQPage** schema
+* **Speakable** schema for voice and AI assistants
+* **Author signals:** job title, areas of expertise (`knowsAbout`), bio, photo and profile links in Person schema
+* Optional **"Last updated"** date on refreshed articles
+* **AI readiness check** in the editor: takeaways, questions answered, direct first paragraph, lists/tables, cited sources, author bio
+* **Separate AI crawler controls:** AI *search* bots (ChatGPT search, Claude, Perplexity …) are allowed by default with a clear warning before blocking. AI *training* bots (GPTBot, ClaudeBot, Google-Extended, CCBot …) can be blocked without affecting search or AI answers.
+* Optional `/llms.txt`
+* Virtual robots.txt editor with automatic Sitemap lines
+
+= Google Search Console & Analytics =
+* **Search Performance** page: clicks, impressions, CTR and position with period comparison, top keywords and pages, **quick-win keywords** (positions 5–20) and **pages losing traffic**
+* Connects with a Google service account, so no third-party server sits in the middle
+* Google Analytics 4 tag (optionally skipping logged-in users)
+
+= Migration =
+* One-click import from **Yoast SEO**, **Rank Math** and **All in One SEO**: titles, descriptions, focus keywords, canonicals, robots, social images, primary categories and term SEO, with template variables converted. Existing data is never overwritten.
+
+= Credits =
+* Developed by **Atiq ur Rehman** – [Paksoft](https://paksoft.org)
+* Built with the assistance of [Claude](https://www.anthropic.com/claude) by Anthropic
+* Website and support: [paksoft.org](https://paksoft.org)
+
+= Developers =
+* REST-exposed post & term meta (`_pkseo_title`, `_pkseo_desc` …) for headless builds
+* Filters: `paksoft_seo_title`, `paksoft_seo_description`, `paksoft_seo_canonical`, `paksoft_seo_noindex`, `paksoft_seo_head_tags`, `paksoft_seo_schema_graph`, `paksoft_seo_breadcrumbs`, `paksoft_seo_sitemap_index`, `paksoft_seo_news_query_args`, `paksoft_seo_llms_txt`
+* Development happens on GitHub. Pull requests are welcome.
+
+== External services ==
+
+Paksoft SEO only contacts external services when you turn on the matching feature:
+
+* **IndexNow** (`https://api.indexnow.org/indexnow`): when IndexNow is enabled, the URL of content you publish, update or delete, your site host and your IndexNow key are sent so participating search engines (Bing, Yandex, Seznam, Naver, Yep) can recrawl it. [Terms](https://www.indexnow.org/terms) · [Documentation](https://www.indexnow.org/documentation)
+* **Cloudflare API** (`https://api.cloudflare.com`): when Cloudflare purge is enabled, the URLs to purge are sent together with your Zone ID and API token. [Terms](https://www.cloudflare.com/website-terms/) · [Privacy](https://www.cloudflare.com/privacypolicy/)
+
+* **AI providers** (only the one you choose, only when the AI assistant is enabled and you run an AI action or turn on Autopilot / AI alt text): the post title and text (max ~12,000 characters), category names, site name, locale and your custom instructions are sent; for alt text, the image file. Your API key is sent to that provider only.
+  * Anthropic (`api.anthropic.com`): [Terms](https://www.anthropic.com/legal/commercial-terms) · [Privacy](https://www.anthropic.com/legal/privacy)
+  * Google Gemini (`generativelanguage.googleapis.com`): [Terms](https://ai.google.dev/gemini-api/terms) · [Privacy](https://policies.google.com/privacy)
+  * OpenAI (`api.openai.com`): [Terms](https://openai.com/policies/) · [Privacy](https://openai.com/policies/privacy-policy/)
+  * OpenRouter (`openrouter.ai`): [Terms](https://openrouter.ai/terms) · [Privacy](https://openrouter.ai/privacy)
+  * Groq (`api.groq.com`): [Terms](https://groq.com/terms-of-use/) · [Privacy](https://groq.com/privacy-policy/)
+  * Mistral (`api.mistral.ai`): [Terms](https://mistral.ai/terms/)
+  * DeepSeek (`api.deepseek.com`): terms and privacy policy at [platform.deepseek.com](https://platform.deepseek.com/)
+  * Ollama / custom endpoints: data goes only to the server URL you enter.
+* **Google Search Console API** (`oauth2.googleapis.com`, `www.googleapis.com`): when you connect Search Console, a signed token request using your service account and Search Analytics queries for your property are sent. [Google APIs Terms](https://developers.google.com/terms) · [Privacy](https://policies.google.com/privacy)
+* **Google Analytics 4** (`www.googletagmanager.com`): only when you enter a measurement ID, the GA4 script is loaded in your visitors' browsers. [Terms](https://marketingplatform.google.com/about/analytics/terms/us/) · [Privacy](https://policies.google.com/privacy)
+
+No other data leaves your site. The plugin itself contains no tracking or telemetry.
+
+== Installation ==
+
+1. Install from Plugins → Add New (search "Paksoft SEO"), or upload the zip.
+2. Activate. Your sitemap is live straight away at `/sitemap_index.xml`.
+3. Moving from another SEO plugin? Go to Paksoft SEO → Settings → Tools → Import, then deactivate the old plugin.
+4. News site? Go to Settings → News, enable the News sitemap and turn on your news sources.
+5. On Nginx: if virtual files return 404, add the snippet from Settings → Performance & Cache.
+
+== Frequently Asked Questions ==
+
+= Is it really free? =
+Yes. Every feature is in this plugin under the GPL. There is no Pro version.
+
+= My sitemap returns 404 on Nginx =
+Your server block probably serves `*.xml` as static files. Add the snippet shown under Settings → Performance & Cache (it uses `try_files $uri /index.php?$args;`), then reload Nginx. Also visit Settings → Permalinks once to refresh rewrite rules.
+
+= How do I get into Google News? =
+Enable the News sitemap, submit `/sitemap-news.xml` in Google Search Console, and make sure your articles show clear dates, author bylines and contact information. Google decides inclusion automatically. Publisher Center is optional.
+
+= What about Bing News? =
+Bing PubHub no longer accepts new applications, and Bing now discovers news automatically. Verify your site in Bing Webmaster Tools, submit both sitemaps and enable IndexNow.
+
+= Does it work with Redis Object Cache, LiteSpeed, WP Rocket, Cloudflare APO? =
+Yes. Caches are stored in whatever object cache is installed. Hook `paksoft_seo_purge_urls` to purge other page caches.
+
+= Does it help me appear in Google AI Overviews and ChatGPT answers? =
+It removes the technical blockers and gives AI systems clear signals: large snippets allowed, AI search bots allowed, Key takeaways, FAQ, author expertise and freshness in schema, plus IndexNow for Bing (which powers Copilot and ChatGPT search). No plugin can guarantee AI citations. AI answers mostly cite pages that already rank well and answer the question clearly.
+
+= Which AI should I choose? Is there a free one? =
+Free options: **Google Gemini** (free tier key from Google AI Studio), **OpenRouter** with the model `openrouter/free`, **Groq** (free tier), or **Ollama** on your own server (completely free and private). Claude and OpenAI are paid per use, and the cost for SEO tasks is usually a fraction of a cent per post. Free tiers have rate limits, and some providers may use free-tier data to improve their models, so check their terms. Always review AI text before publishing.
+
+= Is the Claude API free? =
+No. The Claude chat app and the Claude API are separate products, and the API is billed per use. You can still reach Claude models through OpenRouter with one key.
+
+= Will it slow down my site? =
+No. The front end only outputs a few meta tags and one JSON-LD script. No front-end CSS or JS is loaded. All AI features, the audit, Search Console and the bulk editor run only in the admin area, and their code is not loaded on the front end.
+
+== Screenshots ==
+
+1. Dashboard with health checks and your SEO URLs
+2. AI Assistant settings: choose a free or paid provider
+3. Editor SEO box with AI buttons, Google preview, SEO and readability scores
+4. Bulk SEO Editor with AI fill
+5. SEO Audit
+6. Search Performance (Google Search Console)
+7. News sources panel
+8. Redirects and 404 monitor
+
+== Changelog ==
+
+= 1.0.0 =
+* Initial release: AI assistant (9 providers), schema (articles, 10 rich-result types, WooCommerce, Local, Video), XML/News/Video sitemaps, News RSS, IndexNow, redirects & 404 monitor, SEO audit, bulk editor, readability, Search Console & GA4, role manager, Yoast/Rank Math/AIOSEO import, multisite.
