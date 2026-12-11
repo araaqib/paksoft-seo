@@ -42,7 +42,7 @@
 	function busy( btn, on ) {
 		if ( ! btn ) { return; }
 		btn.disabled = on;
-		btn.classList.toggle( 'is-busy', on );
+		btn.classList.toggle( 'pkseo-busy', on );
 	}
 
 	/* =================================================================== */
@@ -109,7 +109,7 @@
 				out.appendChild( el( 'p', {}, r.home_desc ) );
 				if ( r.org_description ) { out.appendChild( el( 'p', { class: 'description' }, r.org_description ) ); }
 				if ( save ) {
-					out.appendChild( el( 'p', { class: 'good' }, '✓ ' + t.saved ) );
+					out.appendChild( el( 'p', { class: 'pkseo-ai-tools-msg good' }, '✓ ' + t.saved ) );
 				} else {
 					out.appendChild( el( 'button', { type: 'button', class: 'button button-primary pkseo-ai-site-save' }, t.apply ) );
 				}
