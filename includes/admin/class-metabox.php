@@ -357,7 +357,7 @@ final class Metabox {
 		if ( ! isset( $_POST['pkseo_term_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['pkseo_term_nonce'] ), 'pkseo_save_term' ) || ! current_user_can( 'edit_term', $term_id ) ) {
 			return;
 		}
-		$in = isset( $_POST['pkseo'] ) && is_array( $_POST['pkseo'] ) ? wp_unslash( $_POST['pkseo'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$in = isset( $_POST['pkseo'] ) && is_array( $_POST['pkseo'] ) ? wp_unslash( $_POST['pkseo'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is sanitized per type by Meta::sanitize() below.
 		foreach ( Meta::TERM_KEYS as $key => $type ) {
 			$val = Meta::sanitize( isset( $in[ $key ] ) ? $in[ $key ] : '', $type );
 			if ( '' === $val || false === $val ) {
@@ -410,7 +410,7 @@ final class Metabox {
 			return;
 		}
 		update_user_meta( $user_id, 'pkseo_twitter', ltrim( sanitize_text_field( wp_unslash( $_POST['pkseo_twitter'] ?? '' ) ), '@' ) );
-		$links = array_filter( array_map( 'esc_url_raw', preg_split( '/\s+/', (string) wp_unslash( $_POST['pkseo_same_as'] ?? '' ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$links = array_filter( array_map( 'esc_url_raw', preg_split( '/\s+/', sanitize_textarea_field( wp_unslash( $_POST['pkseo_same_as'] ?? '' ) ) ) ) );
 		update_user_meta( $user_id, 'pkseo_same_as', implode( "\n", $links ) );
 		update_user_meta( $user_id, 'pkseo_job_title', sanitize_text_field( wp_unslash( $_POST['pkseo_job_title'] ?? '' ) ) );
 		update_user_meta( $user_id, 'pkseo_knows_about', sanitize_text_field( wp_unslash( $_POST['pkseo_knows_about'] ?? '' ) ) );

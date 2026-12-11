@@ -86,8 +86,9 @@ final class Audit {
 			? array( 'ok', __( 'Persistent object cache (Redis/Memcached) active', 'paksoft-seo' ), '', '' )
 			: array( 'warn', __( 'No persistent object cache', 'paksoft-seo' ), __( 'Redis makes sitemaps and redirects faster. Optional.', 'paksoft-seo' ), '' );
 
+		$active = array_merge( (array) get_option( 'active_plugins', array() ), array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
 		foreach ( array( 'wordpress-seo/wp-seo.php' => 'Yoast SEO', 'seo-by-rank-math/rank-math.php' => 'Rank Math', 'all-in-one-seo-pack/all_in_one_seo_pack.php' => 'All in One SEO', 'all-in-one-seo-pack-pro/all_in_one_seo_pack.php' => 'AIOSEO Pro', 'wp-seopress/seopress.php' => 'SEOPress' ) as $file => $name ) {
-			if ( is_plugin_active( $file ) ) {
+			if ( in_array( $file, $active, true ) ) {
 				/* translators: %s: plugin name */
 				$c[] = array( 'bad', sprintf( __( '%s is also active', 'paksoft-seo' ), $name ), __( 'Two SEO plugins print duplicate titles, schema and sitemaps. Import its data (Tools tab), then deactivate it.', 'paksoft-seo' ), admin_url( 'plugins.php' ) );
 			}
@@ -202,9 +203,6 @@ final class Audit {
 	public static function run( $fresh = false ) {
 		$data = $fresh ? false : get_transient( 'pkseo_audit' );
 		if ( false === $data ) {
-			if ( ! function_exists( 'is_plugin_active' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
 			$site   = self::site_checks();
 			$issues = self::content_issues();
 			$data   = array(

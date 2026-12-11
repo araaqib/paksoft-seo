@@ -90,9 +90,10 @@ final class Bulk {
 		}
 		echo '</select> <input type="search" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Search…', 'paksoft-seo' ) . '" /> <button class="button">' . esc_html__( 'Filter', 'paksoft-seo' ) . '</button></form>';
 
+		$back = remove_query_arg( 'saved', esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="pkseo-bulk">';
 		wp_nonce_field( 'pkseo_bulk_save' );
-		echo '<input type="hidden" name="action" value="pkseo_bulk_save" /><input type="hidden" name="back" value="' . esc_attr( remove_query_arg( 'saved', wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) ) . '" />'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		echo '<input type="hidden" name="action" value="pkseo_bulk_save" /><input type="hidden" name="back" value="' . esc_attr( $back ) . '" />';
 
 		echo '<div class="pkseo-bulk-bar">';
 		if ( $ai ) {
@@ -147,7 +148,7 @@ final class Bulk {
 	 */
 	public static function save() {
 		check_admin_referer( 'pkseo_bulk_save' );
-		$rows  = isset( $_POST['m'] ) && is_array( $_POST['m'] ) ? wp_unslash( $_POST['m'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$rows  = isset( $_POST['m'] ) && is_array( $_POST['m'] ) ? wp_unslash( $_POST['m'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized by Meta::sanitize() below.
 		$ids   = array_map( 'absint', (array) ( $_POST['ids'] ?? array() ) );
 		$count = 0;
 		foreach ( $ids as $id ) {

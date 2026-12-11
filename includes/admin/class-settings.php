@@ -252,7 +252,7 @@ final class Settings {
 					array( 'verify_pinterest', 'text', 'Pinterest' ),
 					array( 'verify_facebook', 'text', 'Facebook domain' ),
 					array( '_heading', 'heading', 'IndexNow' ),
-					array( 'indexnow_enable', 'checkbox', __( 'Enable IndexNow', 'paksoft-seo' ), __( 'Instantly notify Bing, Yandex, Seznam, Naver and Yep when you publish, update or delete content.', 'paksoft-seo' ) ),
+					array( 'indexnow_enable', 'checkbox', __( 'Enable IndexNow', 'paksoft-seo' ), __( 'Instantly notify Bing, Yandex, Seznam, Naver and Yep when you publish, update or delete content. When on, the URL of the changed content is sent to api.indexnow.org (see External services in the readme).', 'paksoft-seo' ) ),
 					array( 'indexnow_key', 'indexnow', __( 'API key', 'paksoft-seo' ) ),
 					array( '_heading', 'heading', 'robots.txt' ),
 					array( 'robots_extra', 'code', __( 'Extra robots.txt rules', 'paksoft-seo' ), __( 'AI crawler rules are under the AI Search tab.', 'paksoft-seo' ) ),
@@ -408,6 +408,56 @@ final class Settings {
 	}
 
 	/**
+	 * Sanitize a whole options array written by the plugin itself (setup, import, AI, connectors).
+	 * Each value is cleaned according to the type of its default; unknown keys are kept as plain text.
+	 *
+	 * @param array $input Options array.
+	 * @return array
+	 */
+	public static function sanitize_internal( array $input ) {
+		$defaults = Options::defaults();
+		$out      = array();
+		foreach ( $input as $key => $val ) {
+			$key = sanitize_key( $key );
+			if ( '' === $key ) {
+				continue;
+			}
+			$def = array_key_exists( $key, $defaults ) ? $defaults[ $key ] : null;
+			if ( is_bool( $def ) || is_int( $def ) ) {
+				$out[ $key ] = is_bool( $def ) ? ( empty( $val ) ? 0 : 1 ) : (int) $val;
+			} elseif ( is_array( $val ) ) {
+				$out[ $key ] = self::sanitize_deep( $val );
+			} elseif ( is_bool( $val ) || is_int( $val ) || is_float( $val ) ) {
+				$out[ $key ] = $val;
+			} else {
+				$out[ $key ] = sanitize_textarea_field( (string) $val );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Recursively sanitize a nested array of scalars.
+	 *
+	 * @param array $arr Array.
+	 * @return array
+	 */
+	private static function sanitize_deep( array $arr ) {
+		$out = array();
+		foreach ( $arr as $k => $v ) {
+			$k = is_int( $k ) ? $k : sanitize_text_field( (string) $k );
+			if ( is_array( $v ) ) {
+				$out[ $k ] = self::sanitize_deep( $v );
+			} elseif ( is_bool( $v ) || is_int( $v ) || is_float( $v ) ) {
+				$out[ $k ] = $v;
+			} else {
+				$out[ $k ] = sanitize_textarea_field( (string) $v );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Sanitize callback (register_setting). Only fields of the submitted tab are touched.
 	 *
 	 * @param mixed $input Raw input.
@@ -416,8 +466,16 @@ final class Settings {
 	public static function sanitize( $input ) {
 		$current = get_option( Options::KEY, array() );
 		$current = is_array( $current ) ? $current : array();
-		if ( ! is_array( $input ) || empty( $input['_tab'] ) ) {
-			return is_array( $input ) ? $input : $current; // Programmatic update_option().
+		if ( ! is_array( $input ) ) {
+			return $current;
+		}
+		if ( empty( $input['_tab'] ) ) {
+			// A settings-form submission must name its tab; anything else is rejected.
+			if ( isset( $GLOBALS['pagenow'] ) && 'options.php' === $GLOBALS['pagenow'] ) {
+				return $current;
+			}
+			// Programmatic update_option() from the plugin itself: sanitize every value by type.
+			return self::sanitize_internal( $input );
 		}
 		$tab   = sanitize_key( $input['_tab'] );
 		$out   = $current;
@@ -680,14 +738,14 @@ final class Settings {
 			'news_feed'    => __( 'News RSS feed', 'paksoft-seo' ),
 			'indexnow'     => 'IndexNow',
 		);
-		echo '<p class="description">' . esc_html__( 'Turn on the places where you want your news to appear. Paksoft SEO switches on what each one needs and shows you the URL to submit.', 'paksoft-seo' ) . '</p><div class="pkseo-sources">';
+		echo '<p class="description">' . esc_html__( 'Turn on the places where you want your news to appear. Paksoft SEO switches on what each one needs (listed under each source – IndexNow sends the URLs of changed posts to api.indexnow.org) and shows you the URL to submit.', 'paksoft-seo' ) . '</p><div class="pkseo-sources">';
 		foreach ( self::news_sources() as $key => $src ) {
 			$on = in_array( $key, $enabled, true );
 			echo '<div class="pkseo-source' . ( $on ? ' is-on' : '' ) . '">';
 			printf( '<label class="pkseo-source-head"><input type="checkbox" name="%s[]" value="%s" %s /> <strong>%s</strong></label>', esc_attr( $name ), esc_attr( $key ), checked( $on, true, false ), esc_html( $src['name'] ) );
 			echo '<p>' . esc_html( $src['how'] ) . '</p><ul class="pkseo-needs">';
 			foreach ( $src['needs'] as $need ) {
-				printf( '<li class="%s">%s %s</li>', $status[ $need ] ? 'ok' : 'off', $status[ $need ] ? '&#10003;' : '&#9675;', esc_html( $labels[ $need ] ) );
+				printf( '<li class="%s">%s %s</li>', esc_attr( $status[ $need ] ? 'ok' : 'off' ), esc_html( $status[ $need ] ? '✓' : '○' ), esc_html( $labels[ $need ] ) );
 			}
 			echo '</ul>';
 			printf( '<a class="button button-small" href="%s" target="_blank" rel="noopener noreferrer">%s &rarr;</a>', esc_url( $src['url'] ), esc_html__( 'Open publisher portal', 'paksoft-seo' ) );

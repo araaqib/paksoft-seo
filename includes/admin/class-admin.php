@@ -66,7 +66,7 @@ final class Admin {
 		add_filter( 'plugin_action_links_' . plugin_basename( PKSEO_FILE ), array( __CLASS__, 'action_links' ) );
 		add_filter( 'admin_footer_text', array( __CLASS__, 'footer_text' ) );
 
-		foreach ( array( 'flush_cache', 'cf_test', 'indexnow_regen', 'indexnow_test', 'import', 'export_settings', 'import_settings', 'redirect_add', 'redirect_delete', 'redirect_export', 'redirect_import', 'redirect_import_plugin', 'clear_404', 'gsc_flush', 'gsc_save', 'gsc_disconnect', 'setup_rerun', 'quick_ai' ) as $action ) {
+		foreach ( array( 'flush_cache', 'cf_test', 'indexnow_regen', 'indexnow_test', 'import', 'export_settings', 'import_settings', 'redirect_add', 'redirect_delete', 'redirect_export', 'redirect_import', 'redirect_import_plugin', 'clear_404', 'gsc_flush', 'gsc_save', 'gsc_disconnect', 'setup_rerun', 'quick_ai', 'indexnow_on' ) as $action ) {
 			add_action( 'admin_post_pkseo_' . $action, array( __CLASS__, 'action_' . $action ) );
 		}
 		// Let the chosen role save the settings form (options.php checks manage_options by default).
@@ -594,13 +594,36 @@ final class Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'paksoft-seo' ), 403 );
 		}
-		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-		$res = Auto_Setup::quick_connect( $key );
+		$key  = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+		$auto = ! empty( $_POST['autopilot'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+		$res  = Auto_Setup::quick_connect( $key, $auto );
 		if ( is_wp_error( $res ) ) {
 			/* translators: %s: error message */
 			self::back( sprintf( __( 'AI not connected: %s', 'paksoft-seo' ), $res->get_error_message() ), true );
 		}
-		self::back( __( 'Free AI connected. It is now writing your homepage texts and filling missing SEO texts for existing content in the background – you can close this page.', 'paksoft-seo' ) );
+		self::back(
+			$auto
+				? __( 'Free AI connected. Autopilot is writing your homepage texts and filling missing SEO texts for existing content in the background – you can close this page.', 'paksoft-seo' )
+				: __( 'Free AI connected. Use the AI buttons in the editor, or turn on Autopilot in the AI Assistant tab.', 'paksoft-seo' )
+		);
+	}
+
+	/** Owner opts in to IndexNow from the setup box. */
+	public static function action_indexnow_on() {
+		self::guard( 'indexnow_on' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'paksoft-seo' ), 403 );
+		}
+		$opts                    = get_option( Options::KEY, array() );
+		$opts                    = is_array( $opts ) ? $opts : array();
+		$opts['indexnow_enable'] = 1;
+		if ( empty( $opts['indexnow_key'] ) ) {
+			$opts['indexnow_key'] = \PaksoftSEO\Installer::random_key();
+		}
+		update_option( Options::KEY, $opts );
+		Options::reset();
+		update_option( 'paksoft_seo_flush_rewrite', 1 );
+		self::back( __( 'IndexNow is on. New and updated URLs will be sent to IndexNow.', 'paksoft-seo' ) );
 	}
 
 	/** Flush caches. */
@@ -804,7 +827,7 @@ final class Admin {
 	/** Save Search Console credentials (encrypted). */
 	public static function action_gsc_save() {
 		self::guard( 'gsc_save' );
-		$json  = isset( $_POST['gsc_json'] ) ? trim( (string) wp_unslash( $_POST['gsc_json'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated as JSON below, stored encrypted.
+		$json  = isset( $_POST['gsc_json'] ) ? trim( (string) wp_unslash( $_POST['gsc_json'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- raw JSON; each field is validated/sanitized below and the PEM key must stay byte-exact.
 		$prop  = isset( $_POST['gsc_property'] ) ? sanitize_text_field( wp_unslash( $_POST['gsc_property'] ) ) : '';
 		$opts  = get_option( Options::KEY, array() );
 		$opts  = is_array( $opts ) ? $opts : array();
@@ -813,7 +836,18 @@ final class Admin {
 			if ( ! is_array( $d ) || empty( $d['client_email'] ) || empty( $d['private_key'] ) || 'service_account' !== ( $d['type'] ?? '' ) ) {
 				self::back( __( 'That is not a valid service-account JSON key.', 'paksoft-seo' ), true );
 			}
-			$keep                    = array_intersect_key( $d, array_flip( array( 'type', 'client_email', 'private_key', 'project_id' ) ) );
+			$email = sanitize_email( (string) $d['client_email'] );
+			$pem   = (string) $d['private_key'];
+			// The private key must stay byte-exact; only accept a well-formed PEM block.
+			if ( ! is_email( $email ) || ! preg_match( '/^-----BEGIN PRIVATE KEY-----[A-Za-z0-9+\/=\s\\n]+-----END PRIVATE KEY-----\s*$/', $pem ) ) {
+				self::back( __( 'That is not a valid service-account JSON key.', 'paksoft-seo' ), true );
+			}
+			$keep                    = array(
+				'type'         => 'service_account',
+				'client_email' => $email,
+				'private_key'  => $pem,
+				'project_id'   => sanitize_text_field( (string) ( $d['project_id'] ?? '' ) ),
+			);
 			$opts['gsc_credentials'] = AI::encrypt( (string) wp_json_encode( $keep ) );
 		}
 		if ( $prop ) {
