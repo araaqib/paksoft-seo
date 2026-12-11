@@ -67,8 +67,8 @@
 .pkseo-ai-val ul,.pkseo-ai-review ol{margin:0 0 0 18px}
 .pkseo-ai-val li{list-style:disc}
 .pkseo-ai-setup{background:#f6f7f7;border-radius:6px;padding:8px 10px}
-.button.is-busy{opacity:.6;cursor:progress}
-.pkseo-ai-tools-msg.good,.good{color:#00752a}.pkseo-ai-tools-msg.bad{color:#b32d2e}
+.button.pkseo-busy{opacity:.6;cursor:progress}
+.pkseo-ai-tools-msg.good,.pkseo-ai-tools .good{color:#00752a}.pkseo-ai-tools-msg.bad{color:#b32d2e}
 .pkseo-ai-models-list{margin-top:8px;max-height:220px;overflow:auto}
 .pkseo-ai-models-list .button{margin:2px}
 .pkseo-ai-site-out{margin-top:8px}
