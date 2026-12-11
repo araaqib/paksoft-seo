@@ -4,7 +4,7 @@ Tags: seo, ai seo, xml sitemap, google news, schema
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,10 +21,12 @@ You do not need to know SEO. When you activate the plugin it studies your site a
 * uses your logo, site name, share image and social profiles (found in your menus, widgets and theme settings)
 * writes a homepage description from your main products or topics
 * picks which pages, products and categories go into the sitemap and hides thin pages from Google
-* turns on Google News, NewsArticle schema, local business schema (from your WooCommerce store address), IndexNow and llms.txt where they fit
-* imports titles and descriptions from Yoast, Rank Math or All in One SEO if you used them before
+* turns on Google News, NewsArticle schema, local business schema (from your WooCommerce store address) and llms.txt where they fit
+* tells you if Yoast, Rank Math or All in One SEO data was found, so you can import it with one click
 
-Settings you change yourself are never overwritten. Optional: paste a free Google Gemini key in the setup box and the AI also writes your homepage title and description in your language and fills missing SEO titles, descriptions and keywords for all existing pages and products in the background.
+The automatic setup works only with data already on your site. It never contacts an outside service, never imports data and never switches on a feature that sends data elsewhere. Those features (IndexNow, the AI assistant, Search Console, Analytics, Cloudflare purge) stay off until you turn them on yourself. Settings you change yourself are never overwritten.
+
+Optional: paste a free Google Gemini key in the setup box and tick "Autopilot" if you want the AI to write your homepage title and description and fill missing SEO titles, descriptions and keywords for existing pages and products in the background.
 
 = AI Assistant – bring your own AI (free or paid) =
 Connect one AI provider and use it for every SEO task: per post, in bulk or automatically.
@@ -82,7 +84,7 @@ Connect one AI provider and use it for every SEO task: per post, in bulk or auto
 * Exclude categories or single articles from news output
 
 = Instant indexing =
-* **IndexNow** for Bing, Yandex, Seznam, Naver and Yep: pings on publish, update and delete. The key file is served automatically.
+* **IndexNow** for Bing, Yandex, Seznam, Naver and Yep (off by default, opt-in): pings on publish, update and delete. The key file is served automatically.
 
 = Redirects & 404 =
 * 301 / 302 / 307 / 308 / 410 / 451 redirects, exact or regex with `$1` back-references
@@ -115,7 +117,7 @@ Connect one AI provider and use it for every SEO task: per post, in bulk or auto
 * Google Analytics 4 tag (optionally skipping logged-in users)
 
 = Migration =
-* One-click import from **Yoast SEO**, **Rank Math** and **All in One SEO**: titles, descriptions, focus keywords, canonicals, robots, social images, primary categories and term SEO, with template variables converted. Existing data is never overwritten.
+* One-click import from **Yoast SEO**, **Rank Math** and **All in One SEO** (Tools tab, only when you click it): titles, descriptions, focus keywords, canonicals, robots, social images, primary categories and term SEO, with template variables converted in the imported texts only. Existing Paksoft SEO data is never overwritten.
 
 = Credits =
 * Developed by **Atiq ur Rehman** – [Paksoft](https://paksoft.org)
@@ -129,31 +131,41 @@ Connect one AI provider and use it for every SEO task: per post, in bulk or auto
 
 == External services ==
 
-Paksoft SEO only contacts external services when you turn on the matching feature:
+Paksoft SEO does not phone home and has no tracking or telemetry. Activating it, and the automatic setup, contact no external server. The services below are used only after the site owner turns on the matching feature, and only the data listed is sent.
 
-* **IndexNow** (`https://api.indexnow.org/indexnow`): when IndexNow is enabled, the URL of content you publish, update or delete, your site host and your IndexNow key are sent so participating search engines (Bing, Yandex, Seznam, Naver, Yep) can recrawl it. [Terms](https://www.indexnow.org/terms) · [Documentation](https://www.indexnow.org/documentation)
-* **Cloudflare API** (`https://api.cloudflare.com`): when Cloudflare purge is enabled, the URLs to purge are sent together with your Zone ID and API token. [Terms](https://www.cloudflare.com/website-terms/) · [Privacy](https://www.cloudflare.com/privacypolicy/)
+= IndexNow =
+Used to tell search engines (Bing, Yandex, Seznam, Naver, Yep) that a URL changed so they recrawl it quickly. Off by default; turned on only by the owner – in the setup box, in the Indexing tab, or by choosing Bing, Yandex or Naver in the News Sources panel (which says so). When a post, page or term is published, updated or deleted, its URL, your site's host name and your IndexNow key (a random string that is also served from your own site) are sent to `https://api.indexnow.org/indexnow`. The shared endpoint is run by Microsoft Bing and forwards the URLs to the other participating search engines: [IndexNow documentation and FAQ](https://www.indexnow.org/faq) · [Microsoft Services Agreement](https://www.microsoft.com/servicesagreement) · [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement)
 
-* **AI providers** (only the one you choose, only when the AI assistant is enabled and you run an AI action or turn on Autopilot / AI alt text): the post title and text (max ~12,000 characters), category names, site name, locale and your custom instructions are sent; for alt text, the image file. Your API key is sent to that provider only.
-  * Anthropic (`api.anthropic.com`): [Terms](https://www.anthropic.com/legal/commercial-terms) · [Privacy](https://www.anthropic.com/legal/privacy)
-  * Google Gemini (`generativelanguage.googleapis.com`): [Terms](https://ai.google.dev/gemini-api/terms) · [Privacy](https://policies.google.com/privacy)
-  * OpenAI (`api.openai.com`): [Terms](https://openai.com/policies/) · [Privacy](https://openai.com/policies/privacy-policy/)
-  * OpenRouter (`openrouter.ai`): [Terms](https://openrouter.ai/terms) · [Privacy](https://openrouter.ai/privacy)
-  * Groq (`api.groq.com`): [Terms](https://groq.com/terms-of-use/) · [Privacy](https://groq.com/privacy-policy/)
-  * Mistral (`api.mistral.ai`): [Terms](https://mistral.ai/terms/)
-  * DeepSeek (`api.deepseek.com`): terms and privacy policy at [platform.deepseek.com](https://platform.deepseek.com/)
-  * Ollama / custom endpoints: data goes only to the server URL you enter.
-* **Google Search Console API** (`oauth2.googleapis.com`, `www.googleapis.com`): when you connect Search Console, a signed token request using your service account and Search Analytics queries for your property are sent. [Google APIs Terms](https://developers.google.com/terms) · [Privacy](https://policies.google.com/privacy)
-* **Google Analytics 4** (`www.googletagmanager.com`): only when you enter a measurement ID, the GA4 script is loaded in your visitors' browsers. [Terms](https://marketingplatform.google.com/about/analytics/terms/us/) · [Privacy](https://policies.google.com/privacy)
+= AI providers (AI Assistant) =
+Used to write SEO titles, descriptions, keywords, FAQs, schema suggestions and image alt text. Off by default. Data is sent only to the single provider the owner selects and enters an API key for, and only when (a) the owner clicks an AI button, or (b) the owner switches on "Autopilot" (then for new posts when they are published, and once for existing posts without a description), or (c) the owner switches on AI alt text (then for newly uploaded images). Sent: the post title, excerpt and text (up to about 12,000 characters), category/tag names, site name, language, the owner's custom instructions and – for alt text only – the image file. The owner's API key is sent to that provider only.
 
-No other data leaves your site. The plugin itself contains no tracking or telemetry.
+* Google Gemini API (`generativelanguage.googleapis.com`) by Google: [Terms](https://ai.google.dev/gemini-api/terms) · [Privacy policy](https://policies.google.com/privacy)
+* Anthropic Claude API (`api.anthropic.com`) by Anthropic: [Terms](https://www.anthropic.com/legal/commercial-terms) · [Privacy policy](https://www.anthropic.com/legal/privacy)
+* OpenAI API (`api.openai.com`) by OpenAI: [Terms](https://openai.com/policies/services-agreement/) · [Privacy policy](https://openai.com/policies/privacy-policy/)
+* OpenRouter (`openrouter.ai`) by OpenRouter Inc.: [Terms](https://openrouter.ai/terms) · [Privacy policy](https://openrouter.ai/privacy)
+* Groq (`api.groq.com`) by Groq Inc.: [Terms](https://groq.com/terms-of-use/) · [Privacy policy](https://groq.com/privacy-policy/)
+* Mistral AI (`api.mistral.ai`) by Mistral AI: [Terms](https://legal.mistral.ai/terms/commercial-terms-of-service) · [Privacy policy](https://legal.mistral.ai/terms/privacy-policy)
+* DeepSeek (`api.deepseek.com`) by DeepSeek: [Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) · [Privacy policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
+* Ollama or a custom OpenAI-compatible endpoint: data goes only to the server address the owner enters (for example a server the owner runs); no third party is involved unless the owner chooses one.
+
+= Google Search Console API =
+Used to show clicks, impressions and positions inside WordPress. Off until the owner uploads a Google service-account key and enters a property. A signed token request is sent to `oauth2.googleapis.com`, then Search Analytics queries for that property (date range, dimensions) are sent to `www.googleapis.com`. Provided by Google: [Google APIs Terms of Service](https://developers.google.com/terms) · [Privacy policy](https://policies.google.com/privacy)
+
+= Google Analytics 4 =
+Off until the owner enters a GA4 Measurement ID. Then Google's gtag.js script is loaded from `www.googletagmanager.com` on the public pages of the site (never in wp-admin; optionally not for logged-in users), and visitors' browsers send page views to Google Analytics. Site owners are responsible for any cookie consent their visitors need. Provided by Google: [Terms](https://marketingplatform.google.com/about/analytics/terms/us/) · [Privacy policy](https://policies.google.com/privacy)
+
+= Cloudflare API =
+Used to purge the Cloudflare cache when content changes. Off until the owner enters a Cloudflare Zone ID and API token. The URLs to purge, the Zone ID and the token are sent to `api.cloudflare.com`. Provided by Cloudflare, Inc.: [Terms](https://www.cloudflare.com/website-terms/) · [Privacy policy](https://www.cloudflare.com/privacypolicy/)
+
+= Links only (no data sent) =
+The News tab and the setup box contain plain links to publisher portals and sign-up pages (Google Publisher Center, Bing Webmaster Tools, Yandex Webmaster, Naver Search Advisor, Flipboard, SmartNews, NewsBreak, Apple News Publisher, Feedly, Google AI Studio). The plugin does not connect to these services; they open only if the owner clicks them. YouTube/Vimeo video URLs found in your own content are written into your schema and video sitemap but are not fetched.
 
 == Installation ==
 
 1. Install from Plugins → Add New (search "Paksoft SEO"), or upload the zip.
-2. Activate, then open any admin page. Paksoft SEO configures your site automatically and shows what it did under Paksoft SEO → Settings → Status. Nothing else is required.
-3. Optional: paste a free Google Gemini key in the "Automatic setup" box so the AI writes your SEO texts too.
-4. Moving from another SEO plugin? Its data is imported automatically; then deactivate the old plugin.
+2. Activate, then open the Paksoft SEO menu. Paksoft SEO configures your site automatically from your own site data and shows what it did under Paksoft SEO → Settings → Status. Nothing else is required.
+3. Optional: turn on IndexNow and/or connect a free Google Gemini key in the "Automatic setup" box (see External services).
+4. Moving from another SEO plugin? Click Import in the Tools tab, then deactivate the old plugin.
 5. On Nginx: if virtual files return 404, add the snippet from Settings → Performance & Cache.
 
 == Frequently Asked Questions ==
@@ -197,6 +209,15 @@ No. The front end only outputs a few meta tags and one JSON-LD script. No front-
 8. Redirects and 404 monitor
 
 == Changelog ==
+
+= 1.0.2 =
+* Privacy: the automatic setup no longer switches on IndexNow or imports data from other plugins; both are opt-in buttons now.
+* Privacy: background AI writing runs only when the owner switches on Autopilot.
+* Google Analytics is loaded with wp_enqueue_script.
+* Stricter sanitization of settings, server variables and the Search Console key.
+* Importing from Rank Math/Yoast converts variables only in the imported texts.
+* Admin styles scoped to the plugin; the setup notice shows once on the Plugins screen.
+* Readme: full External services documentation.
 
 = 1.0.1 =
 * New: zero setup. On activation the plugin detects the site type, logo, share image, social profiles, store address and previous SEO plugin, and applies recommended settings without overwriting owner choices.
