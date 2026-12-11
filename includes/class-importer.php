@@ -157,7 +157,7 @@ final class Importer {
 				$counts['posts'] += self::copy_post_meta( $from, '_pkseo_' . $to );
 			}
 			$counts['posts'] += self::import_robots( $source );
-			self::convert_imported_vars( $source );
+			self::convert_imported_vars( $source, $maps[ $source ] );
 			$counts['terms'] = 'yoast' === $source ? self::import_yoast_terms() : self::import_rankmath_terms();
 		}
 		Cache::flush_all();
@@ -222,14 +222,30 @@ final class Importer {
 	 * Convert variables inside imported titles/descriptions.
 	 *
 	 * @param string $source Source.
+	 * @param array  $map    Source meta key => Paksoft field.
 	 */
-	private static function convert_imported_vars( $source ) {
+	private static function convert_imported_vars( $source, array $map ) {
 		global $wpdb;
-		$rows = $wpdb->get_results( "SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('_pkseo_title','_pkseo_desc') AND meta_value LIKE '%\\%%'" ); // phpcs:ignore WordPress.DB
-		foreach ( $rows as $r ) {
-			$new = self::convert_vars( $r->meta_value, $source );
-			if ( $new !== $r->meta_value ) {
-				$wpdb->update( $wpdb->postmeta, array( 'meta_value' => $new ), array( 'meta_id' => $r->meta_id ) ); // phpcs:ignore WordPress.DB
+		foreach ( $map as $from => $to ) {
+			if ( ! in_array( $to, array( 'title', 'desc' ), true ) ) {
+				continue;
+			}
+			// Only rows whose value is identical to the source plugin's value (i.e. imported, not written in Paksoft SEO).
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB
+				$wpdb->prepare(
+					"SELECT p.meta_id, p.meta_value FROM {$wpdb->postmeta} p
+					 INNER JOIN {$wpdb->postmeta} s ON s.post_id = p.post_id AND s.meta_key = %s AND s.meta_value = p.meta_value
+					 WHERE p.meta_key = %s AND p.meta_value LIKE %s",
+					$from,
+					'_pkseo_' . $to,
+					'%' . $wpdb->esc_like( '%' ) . '%'
+				)
+			);
+			foreach ( $rows as $r ) {
+				$new = self::convert_vars( $r->meta_value, $source );
+				if ( $new !== $r->meta_value ) {
+					$wpdb->update( $wpdb->postmeta, array( 'meta_value' => $new ), array( 'meta_id' => $r->meta_id ) ); // phpcs:ignore WordPress.DB
+				}
 			}
 		}
 		if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {

@@ -160,15 +160,15 @@ final class Auto_Setup {
 			self::store_address( $opts );
 		}
 
-		// Free instant indexing (Bing, Yandex, Seznam, Naver) and the llms.txt guide for AI search.
-		self::set( $opts, 'indexnow_enable', 1, __( 'IndexNow instant indexing (Bing, Yandex and others)', 'paksoft-seo' ) );
+		// The llms.txt guide is a local file served by this site; nothing is sent anywhere.
 		self::set( $opts, 'llms_enable', 1, __( 'llms.txt guide for ChatGPT, Claude and Perplexity', 'paksoft-seo' ) );
-		if ( empty( $opts['indexnow_key'] ) ) {
-			$opts['indexnow_key'] = Installer::random_key();
-		}
 
-		// Data from another SEO plugin.
-		self::import_other_plugins();
+		// Features that contact outside services or change existing data are never switched on here;
+		// they are offered as opt-in buttons in the setup box (Status tab).
+		foreach ( Importer::available() as $label ) {
+			/* translators: %s: plugin name */
+			self::line( sprintf( __( '%s data found. You can import it in one click from the Tools tab (nothing is imported automatically).', 'paksoft-seo' ), $label ) );
+		}
 
 		// Environment notes.
 		if ( isset( $_SERVER['HTTP_CF_RAY'] ) ) {
@@ -198,7 +198,7 @@ final class Auto_Setup {
 		if ( ! wp_next_scheduled( 'pkseo_setup_scan' ) ) {
 			wp_schedule_single_event( time() + 20, 'pkseo_setup_scan' );
 		}
-		if ( AI::enabled() ) {
+		if ( self::ai_allowed() ) {
 			self::queue_ai();
 		}
 		return $report;
@@ -564,32 +564,6 @@ final class Auto_Setup {
 	}
 
 	/**
-	 * Import titles/descriptions/redirects from Yoast, Rank Math or AIOSEO once.
-	 */
-	private static function import_other_plugins() {
-		if ( get_option( 'pkseo_setup_imported' ) ) {
-			return;
-		}
-		$sources = Importer::available();
-		foreach ( $sources as $key => $label ) {
-			$counts = Importer::run( $key );
-			/* translators: 1: plugin name, 2: number of posts, 3: number of terms */
-			self::line( sprintf( __( 'Imported SEO data from %1$s: %2$d post fields, %3$d category fields (only where empty).', 'paksoft-seo' ), $label, (int) $counts['posts'], (int) $counts['terms'] ) );
-		}
-		foreach ( Importer::redirect_sources() as $key => $label ) {
-			if ( 'redirection' === $key ) {
-				continue; // That plugin keeps working on its own; importing is offered under Redirects.
-			}
-			$n = Importer::import_redirects( $key );
-			if ( $n ) {
-				/* translators: 1: number, 2: plugin name */
-				self::line( sprintf( __( 'Imported %1$d redirects from %2$s.', 'paksoft-seo' ), (int) $n, $label ) );
-			}
-		}
-		update_option( 'pkseo_setup_imported', 1, false );
-	}
-
-	/**
 	 * Background: detect videos in existing content (new posts are detected on save).
 	 */
 	public static function scan_videos() {
@@ -619,6 +593,17 @@ final class Auto_Setup {
 	/* ------------------------------------------------------------------ */
 
 	/**
+	 * Background AI work only runs after the owner opted in: AI connected AND
+	 * "Autopilot" (write SEO texts automatically) switched on by the owner.
+	 *
+	 * @return bool
+	 */
+	public static function ai_allowed() {
+		Options::reset();
+		return AI::enabled() && (bool) Options::get( 'ai_autopilot' );
+	}
+
+	/**
 	 * Start the AI phase in the background.
 	 */
 	public static function queue_ai() {
@@ -628,14 +613,14 @@ final class Auto_Setup {
 	}
 
 	/**
-	 * When an AI key is connected for the first time, run the AI phase automatically.
+	 * When the owner turns on AI Autopilot (with a working AI connection), run the AI phase.
 	 *
 	 * @param mixed $old Old value.
 	 * @param mixed $new New value.
 	 */
 	public static function options_changed( $old, $new ) {
-		$was = is_array( $old ) && ! empty( $old['ai_enable'] ) && ( ! empty( $old['ai_key'] ) || in_array( $old['ai_provider'] ?? '', array( 'ollama', 'custom' ), true ) );
-		$now = is_array( $new ) && ! empty( $new['ai_enable'] ) && ( ! empty( $new['ai_key'] ) || in_array( $new['ai_provider'] ?? '', array( 'ollama', 'custom' ), true ) );
+		$was = is_array( $old ) && ! empty( $old['ai_enable'] ) && ! empty( $old['ai_autopilot'] ) && ( ! empty( $old['ai_key'] ) || in_array( $old['ai_provider'] ?? '', array( 'ollama', 'custom' ), true ) );
+		$now = is_array( $new ) && ! empty( $new['ai_enable'] ) && ! empty( $new['ai_autopilot'] ) && ( ! empty( $new['ai_key'] ) || in_array( $new['ai_provider'] ?? '', array( 'ollama', 'custom' ), true ) );
 		if ( $now && ! $was && ! get_option( self::AI_DONE ) ) {
 			self::queue_ai();
 		}
@@ -645,8 +630,7 @@ final class Auto_Setup {
 	 * AI: homepage meta in the site's language, then start filling existing content.
 	 */
 	public static function ai_phase() {
-		Options::reset();
-		if ( ! AI::enabled() ) {
+		if ( ! self::ai_allowed() ) {
 			return;
 		}
 		$report = get_option( self::REPORT, array() );
@@ -702,7 +686,7 @@ final class Auto_Setup {
 	public static function ai_backfill() {
 		Options::reset();
 		$state = get_option( self::BACKFILL );
-		if ( ! is_array( $state ) || ! AI::enabled() ) {
+		if ( ! is_array( $state ) || ! self::ai_allowed() ) {
 			return;
 		}
 		if ( (int) $state['done'] + (int) $state['failed'] >= self::BACKFILL_MAX ) {
@@ -781,16 +765,14 @@ final class Auto_Setup {
 	public static function notice() {
 		$report = get_option( self::REPORT );
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! is_array( $report ) || get_option( 'pkseo_setup_notice_seen' ) || ! current_user_can( 'manage_options' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) ) {
+		if ( ! is_array( $report ) || get_option( 'pkseo_setup_notice_seen' ) || ! current_user_can( 'manage_options' ) || ! $screen || 'plugins' !== $screen->id ) {
 			return;
 		}
+		update_option( 'pkseo_setup_notice_seen', 1, false ); // Shown once only.
 		$url = admin_url( 'admin.php?page=paksoft-seo&tab=status#pkseo-setup' );
 		echo '<div class="notice notice-success is-dismissible"><p><strong>Paksoft SEO</strong> – ';
 		echo esc_html__( 'Your site has been set up for SEO automatically. Nothing else is required.', 'paksoft-seo' );
 		echo ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'See what was done', 'paksoft-seo' ) . '</a>';
-		if ( ! AI::enabled() ) {
-			echo ' · <a href="' . esc_url( $url ) . '">' . esc_html__( 'Optional: connect a free AI to write titles and descriptions for you', 'paksoft-seo' ) . '</a>';
-		}
 		echo '</p></div>';
 	}
 
@@ -826,9 +808,15 @@ final class Auto_Setup {
 		}
 		call_user_func( $button, 'setup_rerun', __( 'Check the site again and update recommended settings', 'paksoft-seo' ) );
 
+		if ( ! Options::get( 'indexnow_enable' ) ) {
+			echo '<hr /><h3>' . esc_html__( 'Optional: instant indexing with IndexNow', 'paksoft-seo' ) . '</h3>';
+			echo '<p>' . esc_html__( 'Off by default. When you turn it on, the address (URL) of each post or page you publish, update or delete is sent to the IndexNow service (api.indexnow.org), which shares it with Bing, Yandex, Seznam, Naver and other search engines so they re-crawl it quickly. No other data is sent. You can turn it off any time in the Indexing tab.', 'paksoft-seo' ) . '</p>';
+			call_user_func( $button, 'indexnow_on', __( 'Turn on IndexNow', 'paksoft-seo' ) );
+		}
+
 		if ( ! AI::enabled() ) {
 			echo '<hr /><h3>' . esc_html__( 'Optional: let a free AI write your SEO texts', 'paksoft-seo' ) . '</h3>';
-			echo '<p>' . esc_html__( 'Without AI everything above still works. With a free Google Gemini key, the AI also writes the homepage title and description in your language and fills missing titles, descriptions and keywords for all existing pages and products – automatically.', 'paksoft-seo' ) . '</p>';
+			echo '<p>' . esc_html__( 'Without AI everything above still works. With a free Google Gemini key you get AI buttons in the editor, and – if you tick Autopilot – the AI writes the homepage title and description in your language and fills missing titles, descriptions and keywords for existing pages and products.', 'paksoft-seo' ) . '</p>';
 			echo '<ol><li>' . wp_kses(
 				sprintf(
 					/* translators: %s: link */
@@ -846,7 +834,9 @@ final class Auto_Setup {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			wp_nonce_field( 'pkseo_quick_ai' );
 			echo '<input type="hidden" name="action" value="pkseo_quick_ai" />';
-			echo '<input type="password" name="key" class="regular-text" autocomplete="off" placeholder="AIza…" required /> ';
+			echo '<p><input type="password" name="key" class="regular-text" autocomplete="off" placeholder="AIza…" required /></p>';
+			echo '<p><label><input type="checkbox" name="autopilot" value="1" /> ' . esc_html__( 'Also let the AI write missing SEO titles, descriptions and keywords automatically – for my existing content now and for new posts later (Autopilot).', 'paksoft-seo' ) . '</label></p>';
+			echo '<p class="description">' . esc_html__( 'Privacy: when the AI writes a text, the title, excerpt and the beginning of that page’s content are sent to Google (Gemini API) under Google’s terms. Nothing is sent until you click Connect, and nothing is written automatically unless you tick the box above.', 'paksoft-seo' ) . '</p>';
 			submit_button( __( 'Connect free AI', 'paksoft-seo' ), 'primary', 'submit', false );
 			echo '<p class="description">' . esc_html__( 'Prefer Claude, OpenAI, OpenRouter (free models) or a self-hosted Ollama? Use the AI Assistant tab.', 'paksoft-seo' ) . '</p>';
 			echo '</form>';
@@ -857,10 +847,11 @@ final class Auto_Setup {
 	/**
 	 * Save a Gemini key from the quick-connect box, test it and start the AI phase.
 	 *
-	 * @param string $key Key.
+	 * @param string $key       Key.
+	 * @param bool   $autopilot Owner opted in to automatic AI writing.
 	 * @return true|\WP_Error
 	 */
-	public static function quick_connect( $key ) {
+	public static function quick_connect( $key, $autopilot = false ) {
 		$key = trim( (string) $key );
 		if ( strlen( $key ) < 20 ) {
 			return new \WP_Error( 'pkseo_ai', __( 'That does not look like an API key.', 'paksoft-seo' ) );
@@ -880,13 +871,13 @@ final class Auto_Setup {
 			Options::reset();
 			return $test;
 		}
-		if ( empty( $old['ai_autopilot'] ) ) {
-			$opts['ai_autopilot'] = 1; // New posts get SEO texts automatically too.
+		if ( $autopilot ) {
+			$opts['ai_autopilot'] = 1; // Owner ticked the Autopilot box.
 			update_option( Options::KEY, $opts );
 			Options::reset();
+			delete_option( self::AI_DONE );
+			self::queue_ai();
 		}
-		delete_option( self::AI_DONE );
-		self::queue_ai();
 		return true;
 	}
 }

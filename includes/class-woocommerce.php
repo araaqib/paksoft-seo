@@ -61,7 +61,7 @@ final class WooCommerce {
 			return true;
 		}
 		// Layered-nav / sorting / price filter URLs create endless duplicates.
-		foreach ( array_keys( $_GET ) as $param ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		foreach ( array_map( 'sanitize_key', array_keys( $_GET ) ) as $param ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of parameter names.
 			if ( in_array( $param, array( 'orderby', 'min_price', 'max_price', 'rating_filter' ), true ) || 0 === strpos( (string) $param, 'filter_' ) || 0 === strpos( (string) $param, 'query_type_' ) ) {
 				return true;
 			}

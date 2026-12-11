@@ -156,7 +156,8 @@ final class Redirects {
 		if ( 0 === strpos( $target, '/' ) && 0 !== strpos( $target, '//' ) ) {
 			$target = home_url( $target );
 		}
-		$qs = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$qs = isset( $_SERVER['QUERY_STRING'] ) ? sanitize_text_field( wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
+		$qs = (string) preg_replace( '/[^A-Za-z0-9\-._~!$&\'()*+,;=:@\/?%\[\]]/', '', $qs );
 		if ( $qs && false === strpos( $target, '?' ) ) {
 			$target .= '?' . $qs;
 		}

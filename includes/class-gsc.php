@@ -20,24 +20,24 @@ final class GSC {
 	 */
 	public static function init() {
 		if ( Options::get( 'ga4_id' ) ) {
-			add_action( 'wp_head', array( __CLASS__, 'ga4_tag' ), 5 );
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'ga4_tag' ) );
 		}
 	}
 
 	/**
-	 * GA4 gtag.js.
+	 * GA4 gtag.js (front end only, only when the site owner enters a Measurement ID).
 	 */
 	public static function ga4_tag() {
 		$id = preg_replace( '/[^A-Z0-9-]/', '', strtoupper( (string) Options::get( 'ga4_id' ) ) );
 		if ( ! $id || is_preview() || ( Options::get( 'ga4_skip_logged_in' ) && is_user_logged_in() ) ) {
 			return;
 		}
-		// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript
-		printf(
-			"<script async src=\"https://www.googletagmanager.com/gtag/js?id=%1\$s\"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','%1\$s');</script>\n",
-			esc_attr( $id )
+		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google serves the current gtag.js; a version query would be ignored.
+		wp_enqueue_script( 'pkseo-gtag', 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode( $id ), array(), null, array( 'strategy' => 'async' ) );
+		wp_add_inline_script(
+			'pkseo-gtag',
+			'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\'js\',new Date());gtag(\'config\',' . wp_json_encode( $id ) . ');'
 		);
-		// phpcs:enable
 	}
 
 	/**
